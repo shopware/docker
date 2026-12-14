@@ -44,6 +44,7 @@ RUN --mount=type=secret,id=composer_auth \
     apt-mark manual $savedAptMark librabbitmq4 libzstd1 liblz4-1 liblzf1 libgrpc29t64
     apt-get purge -y --auto-remove -o APT::AutoRemove::RecommendsImportant=false
     mkdir -p /var/www/html
+    mv "${PHP_INI_DIR}/php.ini-production" "${PHP_INI_DIR}/php.ini"
     usermod -u 82 www-data
     groupmod -g 82 www-data
     chown -R www-data:www-data /data/caddy && chown -R www-data:www-data /config/caddy
