@@ -41,7 +41,7 @@ RUN --mount=type=secret,id=composer_auth \
     rm -rf /tmp/pie
     apk del --no-cache .pie-build-deps
     mkdir -p /var/www/html
-    mv "${PHP_INI_DIR}/php.ini-production" "${PHP_INI_DIR}/php.ini"
+    cp "${PHP_INI_DIR}/php.ini-production" "${PHP_INI_DIR}/php.ini"
     rm -f /usr/local/etc/php-fpm.d/zz-docker.conf
     rm -f /usr/local/etc/php-fpm.d/www.conf
     rm -f /usr/local/etc/php-fpm.d/www.conf.default
