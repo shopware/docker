@@ -11,7 +11,7 @@ RUN <<EOF
     apk add --no-cache icu-data-full curl jq trurl rabbitmq-c zstd-libs lz4-libs liblzf grpc-cpp
     apk upgrade --no-cache
     chmod +x /usr/local/bin/install-php-extensions
-    install-php-extensions bcmath gd intl mysqli pdo_mysql pcntl sockets bz2 gmp soap zip ftp ffi opcache xsl
+    install-php-extensions bcmath gd intl mbstring mysqli pdo_mysql pcntl sockets bz2 gmp soap zip ftp ffi opcache xsl
 EOF
 
 RUN --mount=type=secret,id=composer_auth \
