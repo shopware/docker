@@ -27,7 +27,33 @@ for (const pullRequest of [false, true]) {
                 'scripts/bake-matrix.mjs', family, ...targets,
             ], options));
 
-            assert.deepEqual(matrix.include.map(entry => entry.target).sort(), Object.keys(definition.target).sort());
+            // Source builds are linked as build contexts and must not be published on their own.
+            const publishable = Object.keys(definition.target).filter(name => definition.target[name].tags?.length);
+            assert.deepEqual(matrix.include.map(entry => entry.target).sort(), publishable.sort());
+            const phpRefs = new Set();
+            const baseImage = new RegExp(`^${family}-(\\d+-\\d+)$`);
+            const minors = publishable.flatMap(name => name.match(baseImage)?.slice(1) ?? []);
+            assert.ok(minors.length > 0);
+            for (const minor of minors) {
+                const phpBase = family === 'fpm' ? `php-fpm-alpine-${minor}` : `php-zts-trixie-${minor}`;
+                const source = definition.target[phpBase];
+                const match = source.context.match(/^https:\/\/github\.com\/docker-library\/php\.git#([a-f0-9]{40}):(.+)$/);
+                assert.ok(match, `${phpBase} must use a pinned upstream PHP Dockerfile`);
+                phpRefs.add(match[1]);
+                const version = minor.replace('-', '.');
+                if (family === 'fpm') {
+                    assert.ok(match[2].startsWith(`${version}/alpine`));
+                    assert.ok(match[2].endsWith('/fpm'));
+                    assert.equal(definition.target[`fpm-${minor}`].contexts.base, `target:${phpBase}`);
+                } else {
+                    assert.equal(match[2], `${version}/trixie/zts`);
+                    const upstream = `frankenphp-upstream-${minor}`;
+                    assert.equal(definition.target[upstream].contexts['php-base'], `target:${phpBase}`);
+                    assert.equal(definition.target[`frankenphp-${minor}`].contexts.base, `target:${upstream}`);
+                }
+                assert.ok(!publishable.includes(phpBase));
+            }
+            assert.equal(phpRefs.size, 1);
             for (const entry of matrix.include) {
                 const target = definition.target[entry.target];
                 const published = entry.images.split('\n').flatMap(image => entry.tags.split('\n').map(line => {
