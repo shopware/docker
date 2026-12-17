@@ -7,7 +7,7 @@ RUN <<EOF
     set -e
     apt-get update
     apt-get upgrade -y
-    install-php-extensions bcmath gd intl mysqli pdo_mysql pcntl sockets bz2 gmp soap zip ftp ffi opcache xsl
+    install-php-extensions bcmath gd intl mbstring mysqli pdo_mysql pcntl sockets bz2 gmp soap zip ftp ffi opcache xsl
 EOF
 
 RUN --mount=type=secret,id=composer_auth \
@@ -20,10 +20,26 @@ RUN --mount=type=secret,id=composer_auth \
     apt-get update
     savedAptMark=$(apt-mark showmanual)
     apt-get install -y --no-install-recommends $PHPIZE_DEPS libtool unzip patch libgrpc-dev git librabbitmq-dev libzstd-dev liblz4-dev liblzf-dev
-    pie install --no-interaction --no-cache --skip-enable-extension phpredis/phpredis --enable-redis-lzf --with-liblzf=yes --enable-redis-zstd --enable-redis-lz4 --with-liblz4=yes
-    pie install --no-interaction --no-cache --skip-enable-extension apcu/apcu
-    pie install --no-interaction --no-cache --skip-enable-extension kjdev/zstd
-    pie install --no-interaction --no-cache --skip-enable-extension php-amqp/php-amqp:2.2.0
+    REDIS_PACKAGE=phpredis/phpredis
+    APCU_PACKAGE=apcu/apcu
+    ZSTD_PACKAGE=kjdev/zstd
+    AMQP_PACKAGE=php-amqp/php-amqp:2.2.0
+    GRPC_CPPFLAGS="${CPPFLAGS:-}"
+    case "$PHP_VERSION" in
+        8.6.*)
+            REDIS_PACKAGE=phpredis/phpredis:6.4.0RC3
+            # APCu has not yet released its PHP 8.6 fixes.
+            APCU_PACKAGE=apcu/apcu:dev-master#fb2c942552a3f5dab7f4dea4afb5cf0831222c57
+            ZSTD_PACKAGE=kjdev/zstd:0.19.1
+            AMQP_PACKAGE=php-amqp/php-amqp:2.3.0
+            # Remove once Debian's gRPC includes https://github.com/grpc/grpc/pull/43991.
+            GRPC_CPPFLAGS="$GRPC_CPPFLAGS -DXtOffsetOf=offsetof"
+            ;;
+    esac
+    pie install --no-interaction --no-cache --skip-enable-extension "$REDIS_PACKAGE" --enable-redis-lzf --with-liblzf=yes --enable-redis-zstd --enable-redis-lz4 --with-liblz4=yes
+    pie install --no-interaction --no-cache --skip-enable-extension "$APCU_PACKAGE"
+    pie install --no-interaction --no-cache --skip-enable-extension "$ZSTD_PACKAGE"
+    pie install --no-interaction --no-cache --skip-enable-extension "$AMQP_PACKAGE"
     docker-php-ext-enable redis apcu zstd amqp
     # Keep telemetry extensions disabled; the -otel image enables them.
     GRPC_VERSION=$(dpkg -s libgrpc-dev | grep '^Version:' | cut -d' ' -f2 | cut -d'-' -f1)
@@ -31,7 +47,7 @@ RUN --mount=type=secret,id=composer_auth \
     cd /tmp/grpc && curl -sSL https://patch-diff.githubusercontent.com/raw/grpc/grpc/pull/40337.patch | git apply - && \
     cd /tmp/grpc/src/php/ext/grpc
     phpize
-    ./configure
+    CPPFLAGS="$GRPC_CPPFLAGS" ./configure
     make
     make install
     cd /root

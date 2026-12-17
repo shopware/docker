@@ -3,7 +3,7 @@
 import fs from 'node:fs/promises';
 
 // Supported PHP major.minor versions
-const supportedVersions = ['8.2', '8.3', '8.4', '8.5'];
+const supportedVersions = ['8.2', '8.3', '8.4', '8.5', '8.6'];
 
 const phpLibraryRepository = 'docker-library/php';
 const frankenphpRepository = 'php/frankenphp';
