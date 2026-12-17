@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs/promises';
 
 // Supported PHP major.minor versions
@@ -8,13 +9,38 @@ const supportedVersions = ['8.2', '8.3', '8.4', '8.5'];
 const phpLibraryRepository = 'docker-library/php';
 const frankenphpRepository = 'php/frankenphp';
 
+let useGitHubCli = false;
+
+function requestWithGitHubCli(path) {
+    try {
+        return new Response(execFileSync('gh', ['api', '--hostname', 'github.com', path], {
+            maxBuffer: 10 * 1024 * 1024,
+        }));
+    } catch (cause) {
+        throw new Error('GitHub API request failed. Set GITHUB_TOKEN or check gh auth status.', { cause });
+    }
+}
+
 async function request(url) {
+    const { hostname, pathname, search } = new URL(url);
+    const api = hostname === 'api.github.com';
+    if (api && useGitHubCli) {
+        return requestWithGitHubCli(pathname + search);
+    }
+
     const headers = {};
-    if (process.env.GITHUB_TOKEN && new URL(url).hostname === 'api.github.com') {
+    if (api && process.env.GITHUB_TOKEN) {
         headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
     }
 
     const response = await fetch(url, { headers });
+    if (api && !headers.Authorization && [403, 429].includes(response.status)
+        && response.headers.get('x-ratelimit-remaining') === '0') {
+        console.warn('Anonymous GitHub API rate limit reached. Retrying with gh.');
+        useGitHubCli = true;
+        return requestWithGitHubCli(pathname + search);
+    }
+
     if (!response.ok) {
         throw new Error(`Failed to fetch ${url}: ${response.status} ${response.statusText}`);
     }

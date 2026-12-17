@@ -11,7 +11,7 @@ variable "tagPrefix" {
 # Commit of https://github.com/docker-library/php whose Dockerfiles build PHP
 # from source, without waiting for the resulting images on Docker Hub.
 variable "phpLibraryRef" {
-    default = "6c58a766fb7ecb61a99803a05f2a41998cef2c29"
+    default = "2e2631b4be576f69de4b390f3d168a06580231cc"
 }
 
 # github-builder supplies the value through its build-secrets input.

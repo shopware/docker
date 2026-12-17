@@ -1,5 +1,5 @@
 variable "phpMatrix" {
-    default = [ "8.2.36", "8.3.37", "8.4.28", "8.5.13" ]
+    default = [ "8.2.37", "8.3.38", "8.4.29", "8.5.14" ]
 }
 
 variable "alpineVersion" {
