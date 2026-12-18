@@ -3,13 +3,13 @@ variable "frankenphpMatrix" {
 }
 
 variable "frankenphpVersion" {
-    default = "v1.14.1"
+    default = "v1.14.2"
 }
 
 # Commit of https://github.com/php/frankenphp that frankenphpVersion points to;
 # pinned so a moved tag cannot change what is built.
 variable "frankenphpRef" {
-    default = "5254154b4d361a40eb8ba938d7989e53b54fd1b7"
+    default = "8a98937b7884166142b1afa02639fc14145cc34e"
 }
 
 variable "goVersion" {
