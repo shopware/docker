@@ -24,7 +24,8 @@ RUN --mount=type=secret,id=composer_auth \
     pie install --no-interaction --no-cache --skip-enable-extension apcu/apcu
     pie install --no-interaction --no-cache --skip-enable-extension kjdev/zstd
     pie install --no-interaction --no-cache --skip-enable-extension php-amqp/php-amqp:2.2.0
-    docker-php-ext-enable redis apcu zstd amqp
+    pie install --no-interaction --no-cache --skip-enable-extension symfony/deepclone
+    docker-php-ext-enable redis apcu zstd amqp deepclone
     # Keep telemetry extensions disabled; the -otel image enables them.
     GRPC_VERSION=$(dpkg -s libgrpc-dev | grep '^Version:' | cut -d' ' -f2 | cut -d'-' -f1)
     git clone --depth 1 -b v${GRPC_VERSION} https://github.com/grpc/grpc /tmp/grpc
