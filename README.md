@@ -81,7 +81,9 @@ tags; pull requests publish the existing numbered `-ci-test` images to GHCR.
 Publishing still requires a token with package write access, and normal builds
 use `DOCKER_HUB_USERNAME` and `DOCKER_HUB_PASSWORD`. Fork pull requests do not
 receive those publishing credentials. Composer authentication is passed as a
-BuildKit secret through the reusable workflow.
+BuildKit secret through the reusable workflow. FrankenPHP source builds also
+receive a GitHub token to authenticate upstream API requests. For local builds,
+set `GITHUB_TOKEN` to provide the same optional BuildKit secret.
 
 Validate the matrices locally with `node --test scripts/bake-matrix.test.mjs`
 (requires Docker Buildx; no images are built or pushed).

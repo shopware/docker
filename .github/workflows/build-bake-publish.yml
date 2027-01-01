@@ -9,6 +9,9 @@ on:
       target:
         type: string
         required: true
+      upstream-target:
+        type: string
+        required: false
       meta-images:
         type: string
         required: true
@@ -66,3 +69,4 @@ jobs:
           password: ${{ toJSON(secrets.GITHUB_TOKEN) }}
       build-secrets: |
         composer_auth: '{"github-oauth":{"github.com":"${{ secrets.GITHUB_TOKEN }}"}}'
+        ${{ inputs.upstream-target && format('"{0}": {{"github-token": {1}}}', inputs.upstream-target, toJSON(secrets.GITHUB_TOKEN)) || '' }}

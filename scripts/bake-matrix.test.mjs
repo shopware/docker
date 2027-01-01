@@ -50,12 +50,18 @@ for (const pullRequest of [false, true]) {
                     const upstream = `frankenphp-upstream-${minor}`;
                     assert.equal(definition.target[upstream].contexts['php-base'], `target:${phpBase}`);
                     assert.equal(definition.target[`frankenphp-${minor}`].contexts.base, `target:${upstream}`);
+                    assert.ok(definition.target[upstream].secret.some(secret =>
+                        secret.id === 'github-token' && secret.env === 'GITHUB_TOKEN'));
+                    assert.equal(matrix.include.find(entry => entry.target === `frankenphp-${minor}`).upstream, upstream);
                 }
                 assert.ok(!publishable.includes(phpBase));
             }
             assert.equal(phpRefs.size, 1);
             for (const entry of matrix.include) {
                 const target = definition.target[entry.target];
+                if (!target.contexts?.base?.startsWith('target:frankenphp-upstream-')) {
+                    assert.equal(entry.upstream, '');
+                }
                 const published = entry.images.split('\n').flatMap(image => entry.tags.split('\n').map(line => {
                     assert.match(line, /^type=raw,value=/);
                     return `${image}:${line.slice('type=raw,value='.length)}`;
@@ -72,6 +78,20 @@ for (const pullRequest of [false, true]) {
                     assert.ok(published.every(tag => !tag.includes('-ci-test')));
                 }
             }
+
         });
     }
 }
+
+test('FrankenPHP upstream accepts a target-specific GitHub token override', () => {
+    const definition = JSON.parse(execFileSync('docker', [
+        'buildx', 'bake', '-f', 'v1/docker-bake.hcl',
+        '-f', 'v1/frankenphp/docker-bake.hcl',
+        '--set', 'frankenphp-upstream-8-3.secret.github-token=env=TEST_GITHUB_TOKEN',
+        '--print', 'frankenphp-8-3',
+    ], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }));
+    assert.deepEqual(definition.target['frankenphp-upstream-8-3'].secret, [
+        { id: 'github-token', env: 'TEST_GITHUB_TOKEN' },
+    ]);
+    assert.ok(definition.target['frankenphp-8-3'].secret.some(secret => secret.id === 'composer_auth'));
+});

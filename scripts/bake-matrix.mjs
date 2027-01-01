@@ -43,6 +43,8 @@ const include = [...requested].map(target => [target, definition.target[target]]
         target,
         images: [...images.keys()].join('\n'),
         tags: [...tags].map(tag => `type=raw,value=${tag}`).join('\n'),
+        upstream: config.contexts?.base?.startsWith('target:frankenphp-upstream-')
+            ? config.contexts.base.slice('target:'.length) : '',
     };
 });
 
