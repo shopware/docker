@@ -31,6 +31,7 @@ target "frankenphp-upstream" {
     name = "frankenphp-upstream-${replace(substr(php, 0, 3), ".", "-")}"
     context = "https://github.com/php/frankenphp.git#${frankenphpRef}"
     target = "runner"
+    secret = ["id=github-token,env=GITHUB_TOKEN"]
     matrix = {
         "php" = frankenphpMatrix
     }

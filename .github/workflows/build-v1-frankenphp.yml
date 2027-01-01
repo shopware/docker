@@ -73,6 +73,7 @@ jobs:
     with:
       family: frankenphp
       target: ${{ matrix.target }}
+      upstream-target: ${{ matrix.upstream }}
       meta-images: ${{ matrix.images }}
       meta-tags: ${{ matrix.tags }}
       source-date-epoch: ${{ needs.matrix.outputs.source-date-epoch }}
